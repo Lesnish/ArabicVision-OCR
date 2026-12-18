@@ -1,0 +1,12 @@
+{"mode": "auto", "page": "images/40006.jpg", "engine": "PaddleOCR", "lines": 1, "exact": 0, "CER": 0.24477244772447723, "WER": 0.46}
+{"mode": "auto", "page": "images/40007.jpg", "engine": "PaddleOCR", "lines": 1, "exact": 0, "CER": 0.21121718377088305, "WER": 0.45323741007194246}
+{"mode": "auto", "page": "images/40008.jpg", "engine": "PaddleOCR", "lines": 1, "exact": 0, "CER": 0.3996138996138996, "WER": 0.5955056179775281}
+{"mode": "auto", "page": "images/40009.jpg", "engine": "PaddleOCR", "lines": 1, "exact": 0, "CER": 0.10092514718250631, "WER": 0.3062200956937799}
+{"mode": "auto", "page": "images/40010.jpg", "engine": "PaddleOCR", "lines": 1, "exact": 0, "CER": 0.248, "WER": 0.49489795918367346}
+{"mode": "auto", "page": "total", "lines": 5, "exact": 0, "CER": 0.23775244951009797, "WER": 0.45756880733944955}
+{"mode": "block", "page": "images/40006.jpg", "engine": "Tesseract", "lines": 1, "exact": 0, "CER": 0.05412054120541206, "WER": 0.16}
+{"mode": "block", "page": "images/40007.jpg", "engine": "Tesseract", "lines": 1, "exact": 0, "CER": 0.1276849642004773, "WER": 0.37410071942446044}
+{"mode": "block", "page": "images/40008.jpg", "engine": "Tesseract", "lines": 1, "exact": 0, "CER": 0.06467181467181467, "WER": 0.29213483146067415}
+{"mode": "block", "page": "images/40009.jpg", "engine": "Tesseract", "lines": 1, "exact": 0, "CER": 0.1438183347350715, "WER": 0.2822966507177033}
+{"mode": "block", "page": "images/40010.jpg", "engine": "Tesseract", "lines": 1, "exact": 0, "CER": 0.05333333333333334, "WER": 0.19387755102040816}
+{"mode": "block", "page": "total", "lines": 5, "exact": 0, "CER": 0.08978204359128174, "WER": 0.2580275229357798}

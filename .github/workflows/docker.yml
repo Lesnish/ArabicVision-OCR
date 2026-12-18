@@ -1,0 +1,33 @@
+name: Docker Compose smoke test
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate single and split configurations
+        run: |
+          docker compose config --quiet
+          docker compose -f compose.yaml -f split.yaml config --quiet
+      - name: Build and start with an isolated PostgreSQL database
+        run: |
+          docker compose build web
+          docker compose up -d --no-build
+          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 3 --max-time 10 http://127.0.0.1:8000/ -o /dev/null
+      - name: Verify HTTP, dictionary and base PaddleOCR
+        run: pwsh -NoProfile -File ./verify.ps1
+      - name: Exercise packaged commands and database
+        run: |
+          docker compose exec -T web python -m training.generate --help
+          docker compose exec -T web python -m experiments.bench_hybrid --help
+          docker compose exec -T web python test_database.py
+      - if: failure()
+        run: docker compose logs --tail 60
+      - if: always()
+        run: docker compose down

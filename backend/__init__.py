@@ -1,0 +1,1 @@
+"""ArabicVision service implementation."""

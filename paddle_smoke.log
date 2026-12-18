@@ -1,0 +1,13 @@
+[2026/12/15 23:50:08] ppocr INFO: load pretrain successful from models/arabic_PP-OCRv5_mobile_rec_pretrained
+[2026/12/15 23:50:09] ppocr INFO: epoch: [1/1], global_step: 1, lr: 0.000050, acc: 0.000000, norm_edit_dis: 0.650347, CTCLoss: 202.537689, NRTRLoss: 2.133623, loss: 204.671310, avg_reader_cost: 0.04492 s, avg_batch_cost: 1.73002 s, avg_samples: 2.0, ips: 1.15606 samples/s, eta: 0:00:08
+[2026/12/15 23:50:12] ppocr INFO: epoch: [1/1], global_step: 2, lr: 0.000048, acc: 0.000000, norm_edit_dis: 0.667767, CTCLoss: 130.236294, NRTRLoss: 2.566947, loss: 132.803240, avg_reader_cost: 0.00270 s, avg_batch_cost: 2.43492 s, avg_samples: 2.0, ips: 0.82138 samples/s, eta: 0:00:08
+[2026/12/15 23:50:13] ppocr INFO: cur metric, acc: 0.7499981250046875, norm_edit_dis: 0.9732143526784041, fps: 4.02468563620496
+[2026/12/15 23:50:14] ppocr INFO: save best model is to artifacts/smoke/best_accuracy
+[2026/12/15 23:50:16] ppocr INFO: epoch: [1/1], global_step: 3, lr: 0.000047, acc: 0.000000, norm_edit_dis: 0.685187, CTCLoss: 57.934898, NRTRLoss: 2.133623, loss: 60.935169, avg_reader_cost: 0.00286 s, avg_batch_cost: 1.79688 s, avg_samples: 2.0, ips: 1.11304 samples/s, eta: 0:00:05
+[2026/12/15 23:50:18] ppocr INFO: epoch: [1/1], global_step: 4, lr: 0.000042, acc: 0.000000, norm_edit_dis: 0.667767, CTCLoss: 56.171270, NRTRLoss: 2.198837, loss: 58.803431, avg_reader_cost: 0.00252 s, avg_batch_cost: 2.65794 s, avg_samples: 2.0, ips: 0.75246 samples/s, eta: 0:00:04
+[2026/12/15 23:50:19] ppocr INFO: cur metric, acc: 0.7499981250046875, norm_edit_dis: 0.9732143526784041, fps: 3.2720236124064206
+[2026/12/15 23:50:20] ppocr INFO: save best model is to artifacts/smoke/best_accuracy
+[2026/12/15 23:50:21] ppocr INFO: epoch: [1/1], global_step: 5, lr: 0.000038, acc: 0.000000, norm_edit_dis: 0.685187, CTCLoss: 57.934898, NRTRLoss: 2.133623, loss: 60.935169, avg_reader_cost: 0.00260 s, avg_batch_cost: 1.27509 s, avg_samples: 2.0, ips: 1.56852 samples/s, eta: 0:00:01
+[2026/12/15 23:50:24] ppocr INFO: epoch: [1/1], global_step: 6, lr: 0.000031, acc: 0.000000, norm_edit_dis: 0.703629, CTCLoss: 56.171270, NRTRLoss: 1.721555, loss: 58.803431, avg_reader_cost: 0.00313 s, avg_batch_cost: 2.58574 s, avg_samples: 2.0, ips: 0.77347 samples/s, eta: 0:00:00
+[2026/12/15 23:50:25] ppocr INFO: cur metric, acc: 0.7499981250046875, norm_edit_dis: 0.9553572544640067, fps: 4.0981701491830025
+[2026/12/15 23:50:25] ppocr INFO: save best model is to artifacts/smoke/best_accuracy

@@ -1,0 +1,6 @@
+kind,trials,protected_exact,top1,top3,other_misses
+add_first,100,0,96,100,0
+add_last,100,1,99,99,0
+drop_first,100,25,52,72,3
+drop_last,100,23,66,76,1
+total,400,49,313,347,4

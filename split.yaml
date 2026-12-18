@@ -1,0 +1,24 @@
+services:
+  web:
+    environment:
+      OCR_URL: http://ocr:8000/read
+      TRANSLATION_URL: http://translation:8000/run
+    depends_on:
+      ocr:
+        condition: service_started
+      translation:
+        condition: service_started
+  ocr:
+    image: arabicvision-web:latest
+    pull_policy: never
+    volumes:
+      - ./artifacts/v3/export:/app/artifacts/v3/export:ro
+      - ./artifacts/adapt/export:/app/artifacts/adapt/export:ro
+      - ./artifacts/paddle/export:/app/artifacts/paddle/export:ro
+    command: ["uvicorn","inference_api:ocr_service","--host","0.0.0.0","--port","8000"]
+  translation:
+    image: arabicvision-web:latest
+    pull_policy: never
+    command: ["uvicorn","inference_api:translation_service","--host","0.0.0.0","--port","8000"]
+    volumes:
+      - models:/root/.cache/huggingface

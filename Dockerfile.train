@@ -1,0 +1,16 @@
+FROM python:3.12-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends git libgomp1 libglib2.0-0 libgl1 fonts-dejavu-core fonts-noto-core && rm -rf /var/lib/apt/lists/*
+RUN git init /opt/PaddleOCR && cd /opt/PaddleOCR && git fetch --depth=1 https://github.com/PaddlePaddle/PaddleOCR.git 5cf92330404ea5860077b488557bdce2268e980e && git checkout --detach FETCH_HEAD
+ENV PIP_DEFAULT_TIMEOUT=180 PIP_RETRIES=8
+RUN --mount=type=cache,target=/root/.cache/pip python -m pip install "pip>=25.2,<27"
+RUN --mount=type=cache,target=/root/.cache/pip python -m pip install --resume-retries 8 https://paddle-whl.cdn.bcebos.com/stable/cu126/paddlepaddle-gpu/paddlepaddle_gpu-3.3.1-cp312-cp312-linux_x86_64.whl
+RUN --mount=type=cache,target=/root/.cache/pip python -m pip install --resume-retries 8 shapely scikit-image pyclipper lmdb tqdm numpy rapidfuzz opencv-python-headless cython Pillow pyyaml requests albumentations packaging
+WORKDIR /work
+COPY models.py ./
+RUN python models.py --training
+COPY training/ ./training/
+ENV OMP_NUM_THREADS=1
+ENTRYPOINT ["python","-u","-m","training.gpu"]
+# Keep the already built CUDA layers cached.
+RUN apt-get -o Acquire::Retries=4 update && apt-get -o Acquire::Retries=4 install -y --no-install-recommends libfribidi0 libraqm0 libharfbuzz0b && rm -rf /var/lib/apt/lists/*
+RUN python -c "from PIL import Image, ImageDraw, ImageFont, features; assert features.check('raqm'), 'Pillow RAQM unavailable'; draw=ImageDraw.Draw(Image.new('L',(400,96),255)); [draw.text((12,8),'كتاب',font=ImageFont.truetype(f,42),direction='rtl',fill=0) for f in ('NotoNaskhArabic-Regular.ttf','NotoKufiArabic-Regular.ttf','DejaVuSans.ttf')]"
