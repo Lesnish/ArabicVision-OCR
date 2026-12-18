@@ -2,13 +2,15 @@
 
 Один сервис объединяет две самостоятельные работы. Проверка словаря не требует видеокарты или обученных весов. Для сравнения версий OCR нужны локальные экспорты.
 
-| Задача | Описание | Доказательства и код |
+| Задача | Описание | Измерения и код |
 |---|---|---|
 | Практика, распознавание | [Отчёт](practice/report.md) и [обучение](technical/training.md) | [15 измерений](practice/v3.csv), [метрики](../experiments/evaluate.py), [выбор строки](../backend/ocr/hybrid.py) |
 | Курсовая, нечёткий поиск | [Методика](coursework/README.md) и [отчёт](coursework/report.md) | [Схема](../schema.sql), [запросы](../sql/), [проверка границ](coursework/edges.csv) |
 | Веб-приложение | [Запуск](../README.md), [техническая документация](technical/README.md) | [API](../backend/api.py), [интерфейс](../frontend/), [контейнеры](../compose.yaml) |
 | Перевод | [Очистка текста и варианты](technical/translation.md) | [Реализация](../backend/translation/nllb.py), [тесты](../tests/test_translation.py) |
-| Защита | [Сценарий](defense.md) | [Проверка стенда](../verify.ps1), [демонстрация SQL](../demo-db.ps1) |
+| Проверка приложения | [Пример работы](workflow.md) · [Функциональные тесты](testing.md) | [Проверка стенда](../verify.ps1), [демонстрация SQL](../demo-db.ps1) |
+
+[Архитектура](technical/architecture.md) · [Схемы draw.io](ArabicVision.drawio) · [Установка и откат](technical/setup.md)
 
 ## Как читать результаты
 
