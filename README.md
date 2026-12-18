@@ -19,8 +19,8 @@
 Установите Git и Docker Desktop, запустите Docker Desktop в режиме Linux-контейнеров. В PowerShell перейдите в каталог, где хотите создать папку проекта. Если уже скачали ZIP с исходным кодом, распакуйте его и откройте PowerShell рядом с `compose.yaml`. В этом случае пропустите первые две команды.
 
 ```powershell
-git clone https://github.com/Lesnish/ArabicVision.git
-Set-Location ArabicVision
+git clone https://github.com/Lesnish/ArabicVision-OCR.git
+Set-Location ArabicVision-OCR
 docker compose pull db
 powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\start.ps1
 ```
@@ -31,10 +31,10 @@ powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\start.ps1
 
 ## Обновление существующей установки
 
-В PowerShell при запущенном Docker Desktop из существующего каталога проекта выполните команды по очереди. Если Git сообщает о локальных правках или конфликте, остановитесь и сохраните их.
+В PowerShell при запущенном Docker Desktop из каталога проекта (в примере он находится в `C:\Projects`) выполните команды по очереди. Если Git сообщает о локальных правках или конфликте, остановитесь и сохраните их.
 
 ```powershell
-Set-Location C:\Projects\ArabicVision
+Set-Location C:\Projects\ArabicVision-OCR
 git fetch origin
 git switch main
 git pull --ff-only origin main
