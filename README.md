@@ -61,7 +61,7 @@ flowchart TD
 
 При ручном вводе сервис пропускает распознавание. В стандартной конфигурации OCR и перевод работают внутри приложения. В [раздельной конфигурации](split.yaml) API вызывает их по HTTP. [Подробнее об архитектуре](docs/technical/architecture.md).
 
-[Схемы приложения и базы данных в draw.io](docs/ArabicVision.drawio) · [API и структура кода](docs/technical/README.md) · [Карта документации](docs/README.md)
+[Схемы приложения и базы данных](docs/architecture.md) · [API и структура кода](docs/technical/README.md) · [Карта документации](docs/README.md)
 
 ## Запуск и разработка
 
