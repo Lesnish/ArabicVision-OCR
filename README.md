@@ -1,18 +1,21 @@
 # ArabicVision
 
-Распознавание печатного арабского текста, нечёткий поиск и перевод на русский. Сервис работает локально. Он выделяет строки на странице, даёт сверить их с оригиналом и сохраняет перевод в личной истории.
+[![Проверка данных и сборка интерфейса](https://github.com/Lesnish/ArabicVision-OCR/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Lesnish/ArabicVision-OCR/actions/workflows/checks.yml)
+[![API и PostgreSQL](https://github.com/Lesnish/ArabicVision-OCR/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/Lesnish/ArabicVision-OCR/actions/workflows/backend.yml)
+[![Docker Compose](https://github.com/Lesnish/ArabicVision-OCR/actions/workflows/docker.yml/badge.svg?event=pull_request)](https://github.com/Lesnish/ArabicVision-OCR/actions/workflows/docker.yml)
 
-## Пример распознавания
+ArabicVision распознаёт печатный арабский текст на фотографиях и страницах PDF и переводит его на русский. Выберите строку перевода, чтобы увидеть исходный фрагмент на скане и проверить, где возникла ошибка.
 
-![Одна строка печатного арабского текста](examples/900.jpg)
+[Карта проекта](docs/README.md) · [Быстрый старт](#первый-запуск-на-windows) · [Релиз v1.0.0](https://github.com/Lesnish/ArabicVision-OCR/releases/tag/v1.0.0) · [Распознавание текста](docs/practice/report.md) · [Поиск в PostgreSQL](docs/coursework/report.md)
 
-Эталон для сверки с изображением в режиме «Одна строка»
+![Одна строка выделена на скане, в арабском тексте и русском переводе](docs/screenshots/translate.jpg)
 
-<div dir="rtl" lang="ar">سمع يوسف العنوان اليوم</div>
+| [Студия OCR](docs/screenshots/ocr.jpg) | [Параллельное чтение](docs/screenshots/reading.jpg) |
+| --- | --- |
+| [![Сверка спорной строки с вариантами распознавания](docs/screenshots/ocr.jpg)](docs/screenshots/ocr.jpg) | [![Арабский оригинал и перевод с общей нумерацией строк](docs/screenshots/reading.jpg)](docs/screenshots/reading.jpg) |
+| Сравните варианты моделей и внесите правку в выбранную строку. | Читайте оригинал и перевод рядом, меняйте размер шрифта и выделяйте нужную пару. |
 
-Возможный перевод на русский — «Сегодня Юсуф услышал адрес».
-
-[Карта проекта](docs/README.md) · [Практика по OCR](docs/practice/report.md) · [Курсовая по PostgreSQL](docs/coursework/report.md) · [Правила разработки](CONTRIBUTING.md)
+Снимки сделаны в Chromium на [демонстрационных данных](tests/workspace_ui.py). Тест подставляет ответы API, поэтому по этим снимкам нельзя оценить скорость или точность моделей.
 
 ## Первый запуск на Windows
 
@@ -28,6 +31,45 @@ powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\start.ps1
 Команда `pull db` загружает PostgreSQL 17 до запуска скрипта. Дождитесь открытия [приложения](http://localhost:8000), зарегистрируйтесь и выберите «Попробовать на примере». Для первого опыта выберите базовую PaddleOCR и нажмите «Распознать». Сверьте пять строк с изображением, затем нажмите «Перевести».
 
 **Что доступно без обучения.** Для базовой PaddleOCR, Tesseract и словаря не нужны локальные веса V1, V2 и V3. Они не входят в Git. Без этих весов нельзя воспроизвести сравнение всех четырёх моделей PaddleOCR. Для просмотра измерений откройте [результаты OCR](docs/practice/v3.csv) и [результаты поиска](docs/coursework/README.md).
+
+## Что показали эксперименты
+
+| Задача | Результат | Условия |
+| --- | --- | --- |
+| [Распознавание строк](frontend/hybrid.json) | **4 678 из 5 000** строк без ошибок (93,56 %) | Гибридный режим на готовых синтетических строках, до ручной правки |
+| [Исправление опечаток](docs/coursework/optimized.csv) | **350 из 396** попаданий в первую тройку (88,38 %) | Словарь из 30 000 словоформ, в каждый запрос внесена ошибка |
+
+На основном наборе гибрид распознал на 312 строк больше, чем V3. Для этого сравнения нужны все четыре версии PaddleOCR. Разбиение книжных страниц и качество перевода в эти показатели не входят.
+
+## Как устроен сервис
+
+```mermaid
+flowchart TD
+    UI["React и TypeScript"] -->|Файл или текст| API["FastAPI"]
+    API -->|Изображение| OCR["PaddleOCR или Tesseract"]
+    OCR -->|Строки и координаты| API
+    API -->|Проверенный текст| MT["NLLB-200"]
+    MT -->|Русский перевод| API
+    API -->|SQL через psycopg| DB[("PostgreSQL 17")]
+    DB --- Dictionary["Словарь · pg_trgm и fuzzystrmatch"]
+    DB --- History["Пользователи, сессии и история"]
+```
+
+При ручном вводе сервис пропускает распознавание. В стандартной конфигурации OCR и перевод работают внутри приложения. В [раздельной конфигурации](split.yaml) API вызывает их по HTTP. [Подробнее об архитектуре](docs/technical/architecture.md).
+
+## Разработка
+
+В [main](https://github.com/Lesnish/ArabicVision-OCR/tree/main) находится стабильная версия. Для новой задачи создайте ветку от [develop](https://github.com/Lesnish/ArabicVision-OCR/tree/develop) и откройте pull request в неё. Порядок проверок и выпуска описан в [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Пример распознавания
+
+![Одна строка печатного арабского текста](examples/900.jpg)
+
+Эталон для сверки с изображением в режиме «Одна строка»
+
+<div dir="rtl" lang="ar">سمع يوسف العنوان اليوم</div>
+
+Возможный перевод на русский — «Сегодня Юсуф услышал адрес».
 
 ## Обновление существующей установки
 
