@@ -10,7 +10,7 @@
 | Перевод | [Очистка текста и варианты](technical/translation.md) | [Реализация](../backend/translation/nllb.py), [тесты](../tests/test_translation.py) |
 | Проверка приложения | [Пример работы](workflow.md) · [Функциональные тесты](testing.md) | [Проверка стенда](../verify.ps1), [демонстрация SQL](../demo-db.ps1) |
 
-[Архитектура](technical/architecture.md) · [Схемы draw.io](ArabicVision.drawio) · [Установка и откат](technical/setup.md)
+[Архитектура](technical/architecture.md) · [Схемы приложения и БД](architecture.md) · [Установка и откат](technical/setup.md)
 
 ## Как читать результаты
 
