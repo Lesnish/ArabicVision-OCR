@@ -101,6 +101,11 @@ async function api(path: string, body?: object, method = "POST") {
   if (!r.ok) {
     if (r.status === 401 && !path.startsWith("/account"))
       window.dispatchEvent(new Event("expired"));
+    if (r.status === 403 && path === "/account/login") {
+      const error = Error(data.detail);
+      error.name = "PasswordChange";
+      throw error;
+    }
     throw Error(
       typeof data.detail === "string"
         ? data.detail
@@ -110,6 +115,7 @@ async function api(path: string, body?: object, method = "POST") {
   return data;
 }
 function App() {
+  const [changePassword, setChangePassword] = useState(false);
   const [ready, setReady] = useState(false);
   const [visible, show] = useState(false);
   const [translation, translated] = useState<Translation>();
@@ -203,6 +209,7 @@ function App() {
   const versions = user?.versions || [];
   const controls = [Languages, BookOpen, History, ChartColumn];
   function signedIn(u: User) {
+    setChangePassword(false);
     setUser(u);
     choose(u.versions?.includes("V3") ? "auto-v3" : "auto");
   }
@@ -679,10 +686,13 @@ function App() {
                       new FormData(e.currentTarget),
                     );
                     run("Проверяем данные", async () => {
-                      await api(
-                        "/account/" + (reg ? "register" : "login"),
-                        body,
-                      );
+                      try {
+                        await api("/account/" + (reg ? "register" : "login"), body);
+                      } catch (e) {
+                        if (!reg && e instanceof Error && e.name === "PasswordChange")
+                          setChangePassword(true);
+                        throw e;
+                      }
                       signedIn(await api("/me"));
                     });
                   }}
@@ -714,9 +724,9 @@ function App() {
                         name="password"
                         autoComplete={reg ? "new-password" : "current-password"}
                         type={visible ? "text" : "password"}
-                        placeholder="От 8 символов"
+                        placeholder={reg ? "Уникальная фраза от 15 символов" : "Текущий пароль"}
                         required
-                        minLength={8}
+                        minLength={reg ? 15 : 8}
                         maxLength={128}
                       />
                       <button
@@ -731,12 +741,28 @@ function App() {
                       </button>
                     </span>
                   </label>
+                  {!reg && (
+                    <label>
+                      <input type="checkbox" checked={changePassword}
+                        onChange={e => setChangePassword(e.currentTarget.checked)} />
+                      Сменить пароль при входе
+                    </label>
+                  )}
+                  {!reg && changePassword && (
+                    <label>
+                      Новый пароль
+                      <input name="new_password" type="password" autoComplete="new-password"
+                        placeholder="Уникальная фраза от 15 символов" required
+                        minLength={15} maxLength={128} />
+                    </label>
+                  )}
                   <button className="primary">
                     {reg ? "Создать аккаунт" : "Войти"} <ArrowRight />
                   </button>
                   <button
                     type="button"
                     onClick={() => {
+                      setChangePassword(false);
                       setReg(!reg);
                       show(false);
                       note("");

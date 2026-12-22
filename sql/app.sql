@@ -5,7 +5,13 @@ SELECT uid FROM sessions WHERE token=%s AND expires>now();
 INSERT INTO users(login,password_hash) VALUES(%s,%s) ON CONFLICT DO NOTHING RETURNING id;
 
 -- name: login
-SELECT id,password_hash FROM users WHERE login=%s;
+SELECT id,password_hash FROM users WHERE login=%s FOR UPDATE;
+
+-- name: update_password
+UPDATE users SET password_hash=%s WHERE id=%s;
+
+-- name: close_sessions
+DELETE FROM sessions WHERE uid=%s;
 
 -- name: new_session
 INSERT INTO sessions(uid,token) VALUES(%s,%s);
@@ -48,3 +54,7 @@ AND revised_at IS NOT NULL ORDER BY revised_at DESC,id DESC LIMIT 1;
 -- name: gloss_count
 SELECT count(*) FROM dictionary d LEFT JOIN av_glossary g USING(word)
 WHERE d.ru<>'' OR g.meaning IS NOT NULL;
+
+
+-- name: expire_legacy_sessions
+DELETE FROM sessions s USING users u WHERE s.uid=u.id AND u.password_hash NOT LIKE 's2:%';
