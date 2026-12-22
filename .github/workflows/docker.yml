@@ -21,7 +21,7 @@ jobs:
           docker compose rm -sf db
           ./secure-db.ps1 -RotateExisting
           ./secure-db.ps1
-          if ((Get-ChildItem .av-private/*.dump).Count -ne 1) { throw "Missing or duplicate backup" }
+          if (@(Get-ChildItem -Force .av-private/*.dump).Count -ne 1) { throw "Missing or duplicate backup" }
           $n = docker compose exec -T db psql -U postgres -d vision -Atc "SELECT n FROM av_marker"
           if ($n -ne "42") { throw "Lost database marker" }
       - name: Validate single and split configurations

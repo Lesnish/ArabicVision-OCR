@@ -2,7 +2,7 @@
 set -eu
 umask 077
 check() {
-    PGPASSWORD="$(cat /run/secrets/db_password)" psql -X -w -h 127.0.0.1 \
+    PGPASSWORD="$(cat /run/secrets/db_password)" psql -X -w -h db \
       -U postgres -d vision -v ON_ERROR_STOP=1 -Atc 'SELECT 1' >/dev/null
 }
 case "$1" in
