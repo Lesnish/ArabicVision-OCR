@@ -18,13 +18,20 @@ def weak(value, login):
         return True
     if key and (key in login.casefold() or re.fullmatch(r"(.{1,8})\1+", key)):
         return True
+    sequences = ("abcdefghijklmnopqrstuvwxyz", "qwertyuiopasdfghjklzxcvbnm",
+                 "1q2w3e4r5t6y7u8i9o0p", "0123456789" * 14,
+                 "йцукенгшщзхъфывапролджэячсмитьбю")
+    if len(key) >= 8 and any(key in seq or key in seq[::-1] for seq in sequences):
+        return True
     base = key.strip("0123456789")
+    if base and base == "".join(c for c in login.casefold() if c.isalnum()).strip("0123456789"):
+        return True
     return base in {
-        "password", "passwordpassword", "пароль", "парольпароль", "changeme",
+        "password", "pssw0rd", "p4ssw0rd", "passw0rd", "abc", "abcdef", "passwordpassword", "пароль", "парольпароль", "changeme",
         "admin", "администратор", "administrator", "letmein", "arabicvision",
         "qwerty", "qwertyuiop", "qwertyuiopasdfghjkl", "йцукен", "iloveyou",
         "localdevelopmentonly", "postgres", login.casefold(),
-    } or (bool(key) and key in "0123456789" * 14)
+    }
 
 
 def validate(value, login):

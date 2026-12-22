@@ -26,7 +26,7 @@ def test_limits(monkeypatch):
 
 def test_policy_and_redaction():
     with TestClient(api.app) as client:
-        for value in ("a" * 25, "123456789012345", secrets.token_hex(6), "qwerty123456789", "x" * 140):
+        for value in ("a" * 25, "abcdefghijklmnopqrstuvwxyz", "1q2w3e4r5t6y7u8i", "123456789012345", secrets.token_hex(6), "qwerty123456789", "x" * 140):
             response = client.post("/account/register", json={
                 "login": secrets.token_hex(7), "password": value})
             assert response.status_code == 422 and value not in response.text
