@@ -11,6 +11,19 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Initialize private credentials and exercise database migration
+        shell: pwsh
+        run: |
+          ./secure-db.ps1
+          docker compose exec -T db psql -U postgres -d vision -c "CREATE TABLE av_marker AS SELECT 42 AS n"
+          if ($LASTEXITCODE) { throw "Cannot create marker" }
+          Move-Item .av-private/postgres .av-private/old
+          docker compose rm -sf db
+          ./secure-db.ps1 -RotateExisting
+          ./secure-db.ps1
+          if ((Get-ChildItem .av-private/*.dump).Count -ne 1) { throw "Missing or duplicate backup" }
+          $n = docker compose exec -T db psql -U postgres -d vision -Atc "SELECT n FROM av_marker"
+          if ($n -ne "42") { throw "Lost database marker" }
       - name: Validate single and split configurations
         run: |
           docker compose config --quiet
