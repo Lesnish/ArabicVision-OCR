@@ -116,8 +116,41 @@ def check(p):
     print("Workspace UI OK")
 
 
+def check_password_change(p):
+    import secrets
+    current, replacement = secrets.token_hex(5), secrets.token_hex(16)
+    changed = False
+
+    def account(route):
+        nonlocal changed
+        path = urlparse(route.request.url).path
+        if path == "/me" and not changed:
+            return route.fulfill(status=401, json={})
+        if path == "/account/login":
+            data = route.request.post_data_json
+            assert data["password"] == current
+            if "new_password" not in data:
+                return route.fulfill(status=403, json={"detail": "Смените пароль"})
+            assert data["new_password"] == replacement
+            changed = True
+            return route.fulfill(json={"login": "demo"})
+        return mock(route)
+
+    p.route("**/*", account)
+    p.goto("http://localhost:8000/")
+    p.locator('input[name="login"]').fill("demo")
+    p.locator('input[name="password"]').fill(current)
+    submit = p.get_by_role("button", name="Войти", exact=True)
+    submit.click()
+    p.locator('input[name="new_password"]').fill(replacement)
+    submit.click()
+    p.locator(".username").wait_for(state="attached")
+    assert changed
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         check(browser.new_page(viewport=dict(width=1440, height=980)))
+        check_password_change(browser.new_page())
         browser.close()

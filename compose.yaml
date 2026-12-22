@@ -3,9 +3,11 @@ services:
     image: postgres:17
     environment:
       POSTGRES_DB: vision
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-local-development-only}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
       POSTGRES_INITDB_ARGS: --locale=C.UTF-8
+    secrets: [db_password]
     volumes:
+      - ./scripts/credentials.sh:/opt/av-credentials.sh:ro
       - db:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL","pg_isready -U postgres -d vision"]
@@ -17,7 +19,9 @@ services:
     build: .
     ports: ["127.0.0.1:8000:8000"]
     environment:
-      DATABASE_URL: postgresql://postgres:${DB_PASSWORD:-local-development-only}@db/vision
+      DATABASE_URL: postgresql://postgres@db/vision
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
     depends_on:
       db:
         condition: service_healthy
@@ -28,3 +32,7 @@ services:
 volumes:
   db:
   models:
+
+secrets:
+  db_password:
+    file: ./.av-private/postgres

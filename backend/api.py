@@ -3,8 +3,12 @@ import os
 import secrets
 from contextlib import asynccontextmanager
 
-from fastapi import Cookie, Depends, FastAPI, HTTPException, Response, UploadFile
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.responses import JSONResponse
+from backend.security import attempts, encode, validate, verify, weak
 from pydantic import BaseModel, Field
 
 from backend.paths import ROOT, SCHEMA, EXPORTS, complete_export
@@ -19,6 +23,7 @@ from backend.translation.nllb import translate, translate_details, join_paragrap
 async def lifespan(app):
     with connect() as db:
         db.execute(SCHEMA.read_text(encoding="utf8"))
+        db.execute(sql("expire_legacy_sessions"))
         populate(db)
     yield
 
@@ -28,17 +33,19 @@ app = FastAPI(lifespan=lifespan)
 
 class Account(BaseModel):
     login: str = Field(pattern=r"^[a-zA-Z0-9_.-]{3,48}$")
-    password: str = Field(min_length=8, max_length=128)
+    password: str = Field(min_length=8, max_length=128, repr=False)
+    new_password: str | None = Field(default=None, max_length=128, repr=False)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    if request.url.path.startswith("/account/"):
+        return JSONResponse({"detail": "Проверьте логин и длину пароля."}, status_code=422)
+    return await request_validation_exception_handler(request, exc)
 
 
 class Text(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
-
-
-def password(value, salt):
-    return hashlib.scrypt(
-        value.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1
-    ).hex()
 
 
 def digest(s):
@@ -59,27 +66,36 @@ def home():
 
 
 @app.post("/account/{action}")
-def account(action: str, a: Account, response: Response):
+def account(action: str, a: Account, response: Response, request: Request):
+    if action not in ("register", "login"):
+        raise HTTPException(404)
     login = a.login.lower()
+    attempts.reserve(request.client.host if request.client else "local", login)
     with connect() as db:
         if action == "register":
-            salt = secrets.token_hex(16)
-            row = db.execute(
-                sql("register"),
-                (login, salt + ":" + password(a.password, salt)),
-            ).fetchone()
+            validate(a.password, login)
+            row = db.execute(sql("register"), (login, encode(a.password))).fetchone()
             if not row:
                 raise HTTPException(409, "Логин занят")
-        elif action == "login":
-            row = db.execute(sql("login"), (login,)).fetchone()
-            if not row or not secrets.compare_digest(
-                password(a.password, row[1].split(":")[0]), row[1].split(":")[1]
-            ):
-                raise HTTPException(401, "Проверьте логин и пароль")
         else:
-            raise HTTPException(404)
+            row = db.execute(sql("login"), (login,)).fetchone()
+            if not row:
+                encode(a.password)
+                raise HTTPException(401, "Проверьте логин и пароль")
+            if not verify(a.password, row[1]):
+                raise HTTPException(401, "Проверьте логин и пароль")
+            if a.new_password is not None:
+                validate(a.new_password, login)
+                if a.password == a.new_password:
+                    raise HTTPException(422, "Новый пароль должен отличаться от текущего.")
+            elif weak(a.password, login):
+                raise HTTPException(403, "Введите новый пароль от 15 символов и повторите вход.")
+            if a.new_password is not None or not row[1].startswith("s2:"):
+                db.execute(sql("update_password"), (encode(a.new_password or a.password), row[0]))
+                db.execute(sql("close_sessions"), (row[0],))
         sid = secrets.token_hex(32)
         db.execute(sql("new_session"), (row[0], digest(sid)))
+    attempts.success(login)
     response.set_cookie(
         "sid",
         sid,

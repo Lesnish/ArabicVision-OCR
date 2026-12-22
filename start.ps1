@@ -1,17 +1,24 @@
+param([switch]$RotateExisting)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
+& .\init-db.ps1
+$postgresImage = docker image ls -q postgres:17
+if (-not $postgresImage) {
+    docker compose pull db
+    if ($LASTEXITCODE -ne 0) { throw "Cannot fetch PostgreSQL." }
+}
 docker compose config --quiet
 if ($LASTEXITCODE -ne 0) { throw "Check Docker Desktop and compose.yaml" }
 $current = docker compose images -q web
 if ($current) {
-    $known = docker image ls --quiet arabicvision-web:before-develop
-    if (-not $known) {
+    if (docker run --rm --entrypoint python $current -c "import pathlib; print(int(pathlib.Path('backend/security.py').is_file()))" | Where-Object { $_ -eq "1" }) {
         docker tag $current arabicvision-web:before-develop
         if ($LASTEXITCODE -ne 0) { throw "Could not preserve the previous image" }
     }
 }
 docker compose build web
 if ($LASTEXITCODE -ne 0) { throw "Build failed. Previous containers have not been stopped." }
+& .\secure-db.ps1 -RotateExisting:$RotateExisting
 docker compose up -d --no-build --pull never
 if ($LASTEXITCODE -ne 0) { throw "Cannot start containers" }
 for ($i=0; $i -lt 60; $i++) {

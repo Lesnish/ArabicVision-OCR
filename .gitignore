@@ -232,3 +232,8 @@ ui.js
 artifacts/
 
 /ui.css
+
+.av-private/
+.env.*
+!.env.example
+*.dump
